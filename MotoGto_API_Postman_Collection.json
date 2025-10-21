@@ -1,0 +1,686 @@
+{
+  "info": {
+    "name": "MotoGto API - MEAN Stack",
+    "description": "Colección completa para probar la API de MotoGto - Sistema de venta de motocicletas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Autenticación",
+      "item": [
+        {
+          "name": "Registro de Usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Juan Pérez\",\n  \"email\": \"juan@ejemplo.com\",\n  \"password\": \"123456\",\n  \"phone\": \"+52 33 1234 5678\",\n  \"address\": \"Av. López Mateos 123, Guadalajara, Jalisco\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login de Usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.token) {",
+                  "        pm.collectionVariables.set('token', response.data.token);",
+                  "        console.log('Token guardado:', response.data.token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"juan@ejemplo.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Perfil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Juan Carlos Pérez\",\n  \"phone\": \"+52 33 9876 5432\",\n  \"address\": \"Av. Chapultepec 456, Guadalajara, Jalisco\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "profile"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🏍️ Motocicletas",
+      "item": [
+        {
+          "name": "Obtener Todas las Motocicletas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/motorcycles?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["motorcycles"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Motocicleta por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/motorcycles/ID_MOTOCICLETA",
+              "host": ["{{baseUrl}}"],
+              "path": ["motorcycles", "ID_MOTOCICLETA"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Motocicletas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/motorcycles/search?q=Honda&brand=BRAND_ID&category=CATEGORY_ID&minPrice=50000&maxPrice=200000",
+              "host": ["{{baseUrl}}"],
+              "path": ["motorcycles", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Honda"
+                },
+                {
+                  "key": "brand",
+                  "value": "BRAND_ID"
+                },
+                {
+                  "key": "category",
+                  "value": "CATEGORY_ID"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "50000"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "200000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Motocicleta (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Honda CBR 600RR\",\n  \"brand\": \"BRAND_ID\",\n  \"category\": \"CATEGORY_ID\",\n  \"modelName\": \"CBR 600RR\",\n  \"year\": 2024,\n  \"price\": 180000,\n  \"description\": \"Motocicleta deportiva de alta performance con motor de 600cc\",\n  \"specifications\": {\n    \"engine\": \"4 cilindros en línea, 600cc\",\n    \"power\": \"118 HP\",\n    \"weight\": \"194 kg\",\n    \"fuelCapacity\": \"18.5 litros\"\n  },\n  \"images\": [\"https://ejemplo.com/imagen1.jpg\"],\n  \"stock\": 5,\n  \"isAvailable\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/motorcycles",
+              "host": ["{{baseUrl}}"],
+              "path": ["motorcycles"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Motocicleta (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Honda CBR 600RR 2024\",\n  \"price\": 185000,\n  \"stock\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/motorcycles/ID_MOTOCICLETA",
+              "host": ["{{baseUrl}}"],
+              "path": ["motorcycles", "ID_MOTOCICLETA"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar Motocicleta (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/motorcycles/ID_MOTOCICLETA",
+              "host": ["{{baseUrl}}"],
+              "path": ["motorcycles", "ID_MOTOCICLETA"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🏷️ Marcas",
+      "item": [
+        {
+          "name": "Obtener Todas las Marcas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Marca por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/brands/ID_MARCA",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "ID_MARCA"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Marca (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Honda\",\n  \"description\": \"Marca japonesa líder en motocicletas\",\n  \"logo\": \"https://ejemplo.com/honda-logo.png\",\n  \"website\": \"https://honda.com.mx\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Marca (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Honda Motorcycles\",\n  \"description\": \"Marca japonesa líder mundial en motocicletas\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brands/ID_MARCA",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "ID_MARCA"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar Marca (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/brands/ID_MARCA",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "ID_MARCA"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📂 Categorías",
+      "item": [
+        {
+          "name": "Obtener Todas las Categorías",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Categoría por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/categories/ID_CATEGORIA",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "ID_CATEGORIA"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Categoría (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Deportivas\",\n  \"description\": \"Motocicletas deportivas de alta performance\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Categoría (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Motocicletas Deportivas\",\n  \"description\": \"Motocicletas deportivas de alta performance y velocidad\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories/ID_CATEGORIA",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "ID_CATEGORIA"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar Categoría (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/ID_CATEGORIA",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "ID_CATEGORIA"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "⭐ Reseñas",
+      "item": [
+        {
+          "name": "Obtener Reseñas de una Motocicleta",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/motorcycle/ID_MOTOCICLETA",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "motorcycle", "ID_MOTOCICLETA"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Reseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motorcycleId\": \"ID_MOTOCICLETA\",\n  \"rating\": 5,\n  \"title\": \"Excelente motocicleta\",\n  \"comment\": \"La motocicleta cumple con todas las expectativas. Muy recomendada.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Mi Reseña",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"title\": \"Muy buena motocicleta\",\n  \"comment\": \"Actualizada: La motocicleta es muy buena, solo tiene algunos detalles menores.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reviews/ID_RESEÑA",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "ID_RESEÑA"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar Mi Reseña",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/ID_RESEÑA",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "ID_RESEÑA"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🛒 Órdenes",
+      "item": [
+        {
+          "name": "Obtener Mis Órdenes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/my-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "my-orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Orden por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/ID_ORDEN",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "ID_ORDEN"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Orden",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"motorcycle\": \"ID_MOTOCICLETA\",\n      \"quantity\": 1,\n      \"price\": 180000\n    }\n  ],\n  \"shippingAddress\": {\n    \"street\": \"Av. López Mateos 123\",\n    \"city\": \"Guadalajara\",\n    \"state\": \"Jalisco\",\n    \"zipCode\": \"44100\",\n    \"country\": \"México\"\n  },\n  \"paymentMethod\": \"tarjeta\",\n  \"totalAmount\": 180000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Todas las Órdenes (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Estado de Orden (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"shipped\",\n  \"trackingNumber\": \"TRK123456789\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/ID_ORDEN/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "ID_ORDEN", "status"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔧 Utilidades",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
